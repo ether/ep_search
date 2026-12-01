@@ -5,6 +5,17 @@ A very crude search function
 
 DO NOT USE THIS IN PRODUCTION
 
+## Access rules
+
+`GET /search?query=<text>` only returns pads the requester can open:
+
+* Anonymous requests (no login and no HTTP API `sessionID` cookie) get a 401.
+* With `requireAuthentication`, a user only finds pads they have opened in
+  their current login session; admins find any pad they could open.
+* An HTTP API session finds the group pads that session covers.
+  `requireSession` and private group pads are respected as in core.
+* A missing or empty `query` gets a 400.
+
 # TODO
 * Add functionality
 
