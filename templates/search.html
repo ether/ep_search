@@ -16,13 +16,15 @@ $('#searchForm').keyup(function(){
 function doSearch(){
   var searchString = $("#searchInput").val();
   $("#searchResults").html("");
-  $.getJSON('/search/?query='+searchString, function(data) {
+  $.getJSON('/search/?query='+encodeURIComponent(searchString), function(data) {
     // console.log(data);
     $.each(data, function(index, value){
       // console.log(value);
-      value = value.replace("pad:", "");
-      value = encodeURI(value);
-      $("#searchResults").append("<a href='/p/"+value+"'>"+value+"</a>");
+      value = String(value).replace("pad:", "");
+      // Build the link with DOM APIs: pad names may contain quotes and other
+      // characters that would break out of a string-built href attribute.
+      $("#searchResults").append(
+          $("<a>").attr("href", "/p/" + encodeURIComponent(value)).text(value));
     });
   });
 }
