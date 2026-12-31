@@ -1,4 +1,3 @@
-<script src="/static/js/jquery.js"></script>
 <br/>
 <label for="searchInput"><h2>Search:</h2></label>
 <form id="searchForm">
@@ -8,24 +7,37 @@
 <div id="searchResults"></div>
 
 <script type="text/javascript">
-$('#searchForm').keyup(function(){
-  $("#searchResults").html("");
-  doSearch();
-});
+(function () {
+  // Plain DOM code: the home page does not load jQuery, so the old
+  // /static/js/jquery.js tag 404'd and the search box threw on every page load.
+  var form = document.getElementById('searchForm');
+  var input = document.getElementById('searchInput');
+  var results = document.getElementById('searchResults');
 
-function doSearch(){
-  var searchString = $("#searchInput").val();
-  $("#searchResults").html("");
-  $.getJSON('/search/?query='+encodeURIComponent(searchString), function(data) {
-    // console.log(data);
-    $.each(data, function(index, value){
-      // console.log(value);
-      value = String(value).replace("pad:", "");
-      // Build the link with DOM APIs: pad names may contain quotes and other
-      // characters that would break out of a string-built href attribute.
-      $("#searchResults").append(
-          $("<a>").attr("href", "/p/" + encodeURIComponent(value)).text(value));
-    });
+  function doSearch() {
+    var searchString = input.value;
+    results.textContent = '';
+    fetch('/search/?query=' + encodeURIComponent(searchString))
+        .then(function (res) { return res.ok ? res.json() : {}; })
+        .then(function (data) {
+          results.textContent = '';
+          Object.keys(data || {}).forEach(function (key) {
+            var value = String(data[key]).replace('pad:', '');
+            // Build the link with DOM APIs: pad names may contain quotes and
+            // other characters that would break out of a string-built href.
+            var a = document.createElement('a');
+            a.setAttribute('href', '/p/' + encodeURIComponent(value));
+            a.textContent = value;
+            results.appendChild(a);
+          });
+        })
+        .catch(function () {});
+  }
+
+  form.addEventListener('keyup', doSearch);
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    doSearch();
   });
-}
+})();
 </script>
